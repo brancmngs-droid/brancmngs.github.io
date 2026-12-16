@@ -341,7 +341,7 @@
       link.addEventListener("click", () => showPage(link));
       link.addEventListener("keydown", (event) => {
         if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
-        event.preventEvent;
+        event.preventDefault();
         const offset = event.key === "ArrowDown" ? 1 : -1;
         const nextIndex = (index + offset + navLinks.length) % navLinks.length;
         navLinks[nextIndex].focus();
