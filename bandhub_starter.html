@@ -3,12 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="BandHub music practice workspace">
   <title>BandHub</title>
   <style>
-    /* =========================================
-       BANDHUB — STARTER STYLES
-       Change these variables to customize colors.
-       ========================================= */
     :root {
       --background: #f4f6fa;
       --surface: #ffffff;
@@ -17,6 +14,7 @@
       --text: #172033;
       --muted: #778198;
       --accent: #3987e8;
+      --accent-soft: #e8f1ff;
       --border: #e5e9f0;
       --sidebar-width: 250px;
     }
@@ -30,9 +28,24 @@
       color: var(--text);
     }
 
+    button { font: inherit; }
+
+    .skip-link {
+      position: fixed;
+      left: 12px;
+      top: -48px;
+      z-index: 100;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      transition: top .15s;
+    }
+
+    .skip-link:focus { top: 12px; }
+
     .app { min-height: 100vh; }
 
-    /* Left navigation */
     .sidebar {
       position: fixed;
       inset: 0 auto 0 0;
@@ -58,6 +71,7 @@
     .brand-mark {
       width: 35px;
       height: 35px;
+      flex: 0 0 35px;
       border-radius: 10px;
       display: grid;
       place-items: center;
@@ -95,6 +109,7 @@
 
     .nav-link:hover { background: var(--sidebar-hover); color: white; }
     .nav-link.active { background: #263a5c; color: white; }
+    .nav-link:focus-visible { outline: 3px solid #8bbcff; outline-offset: 2px; }
     .nav-icon { width: 19px; text-align: center; font-size: 16px; }
 
     .sidebar-bottom {
@@ -106,7 +121,6 @@
       line-height: 1.6;
     }
 
-    /* Main page area */
     .main {
       min-height: 100vh;
       margin-left: var(--sidebar-width);
@@ -124,37 +138,63 @@
 
     .breadcrumb { color: var(--muted); font-size: 13px; }
     .topbar-right { display: flex; align-items: center; gap: 13px; }
+
     .avatar {
       width: 35px;
       height: 35px;
       border-radius: 50%;
       display: grid;
       place-items: center;
-      background: #e8f1ff;
+      background: var(--accent-soft);
       color: #286ac0;
       font-size: 13px;
       font-weight: 700;
     }
 
-    .content { padding: 38px; max-width: 1200px; margin: 0 auto; }
+    .content { max-width: 1200px; margin: 0 auto; padding: 38px; }
     .page-heading { margin-bottom: 28px; }
     .page-heading h1 { margin: 0 0 8px; font-size: 28px; }
     .page-heading p { margin: 0; color: var(--muted); font-size: 14px; }
 
-    /* Empty work area — add your own components here. */
-    .workspace {
+    .workspace { min-height: 430px; }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      min-height: 150px;
+      padding: 22px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      box-shadow: 0 8px 24px rgba(23, 32, 51, .04);
+    }
+
+    .card-icon {
+      width: 38px;
+      height: 38px;
+      margin-bottom: 20px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .card h2 { margin: 0 0 7px; font-size: 16px; }
+    .card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+
+    .workspace-hint {
       min-height: 430px;
-      padding: 26px;
+      display: grid;
+      place-items: center;
       border: 1px dashed #cbd3df;
       border-radius: 14px;
       background: rgba(255,255,255,.55);
-    }
-
-    .workspace-hint {
-      min-height: 375px;
-      display: grid;
-      place-items: center;
-      color: #a0a9b8;
+      color: #8e99aa;
       text-align: center;
       font-size: 13px;
     }
@@ -168,55 +208,62 @@
       .brand-name, .nav-label, .nav-text, .sidebar-bottom { display: none; }
       .nav-link { justify-content: center; padding: 13px 8px; }
       .topbar { height: 65px; padding: 0 18px; }
+      .topbar-right > span { display: none; }
       .content { padding: 25px 18px; }
       .page-heading h1 { font-size: 24px; }
-      .workspace { padding: 15px; }
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .workspace-hint { min-height: 330px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
     }
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
   <div class="app">
-    <aside class="sidebar">
+    <aside class="sidebar" aria-label="Sidebar">
       <div class="brand">
-        <div class="brand-mark">♫</div>
+        <div class="brand-mark" aria-hidden="true">♫</div>
         <span class="brand-name">BandHub</span>
       </div>
 
       <div class="nav-label">Workspace</div>
       <nav class="nav-links" aria-label="Main navigation">
-        <!-- Add, remove, or rename navigation items here. -->
-        <button class="nav-link active" data-page="Dashboard">
-          <span class="nav-icon">⌂</span><span class="nav-text">Dashboard</span>
+        <button class="nav-link active" data-page="Dashboard" data-description="Your space to build, practice, and explore." aria-selected="true" role="tab" aria-controls="workspace">
+          <span class="nav-icon" aria-hidden="true">⌂</span><span class="nav-text">Dashboard</span>
         </button>
-        <button class="nav-link" data-page="Practice Tracker">
-          <span class="nav-icon">◷</span><span class="nav-text">Practice Tracker</span>
+        <button class="nav-link" data-page="Practice Tracker" data-description="Record practice sessions and track your progress." aria-selected="false" role="tab" aria-controls="workspace">
+          <span class="nav-icon" aria-hidden="true">◷</span><span class="nav-text">Practice Tracker</span>
         </button>
-        <button class="nav-link" data-page="Practice Tools">
-          <span class="nav-icon">♫</span><span class="nav-text">Practice Tools</span>
+        <button class="nav-link" data-page="Practice Tools" data-description="Tune instruments and use tools for focused practice." aria-selected="false" role="tab" aria-controls="workspace">
+          <span class="nav-icon" aria-hidden="true">♫</span><span class="nav-text">Practice Tools</span>
         </button>
-        <button class="nav-link" data-page="Music Theory">
-          <span class="nav-icon">▤</span><span class="nav-text">Music Theory</span>
+        <button class="nav-link" data-page="Music Theory" data-description="Explore scales, chords, rhythm, and harmony." aria-selected="false" role="tab" aria-controls="workspace">
+          <span class="nav-icon" aria-hidden="true">▤</span><span class="nav-text">Music Theory</span>
         </button>
-        <button class="nav-link" data-page="Instrument Library">
-          <span class="nav-icon">♬</span><span class="nav-text">Instrument Library</span>
+        <button class="nav-link" data-page="Instrument Library" data-description="Browse instruments and find reference resources." aria-selected="false" role="tab" aria-controls="workspace">
+          <span class="nav-icon" aria-hidden="true">♬</span><span class="nav-text">Instrument Library</span>
         </button>
-        <button class="nav-link" data-page="Band Calendar">
-          <span class="nav-icon">▦</span><span class="nav-text">Band Calendar</span>
+        <button class="nav-link" data-page="Band Calendar" data-description="Plan rehearsals, performances, and group events." aria-selected="false" role="tab" aria-controls="workspace">
+          <span class="nav-icon" aria-hidden="true">▦</span><span class="nav-text">Band Calendar</span>
         </button>
       </nav>
 
       <div class="sidebar-bottom">
-        BandHub Starter<br>
-        Your project. Your ideas.
+        BandHub<br>
+        Practice. Learn. Perform.
       </div>
     </aside>
 
-    <main class="main">
+    <main class="main" id="main-content">
       <header class="topbar">
         <div class="breadcrumb" id="breadcrumb">Workspace / Dashboard</div>
         <div class="topbar-right">
           <span style="font-size:13px;color:var(--muted)">Student</span>
-          <div class="avatar">BH</div>
+          <div class="avatar" aria-label="User profile">BH</div>
         </div>
       </header>
 
@@ -226,18 +273,23 @@
           <p id="page-description">Your space to build, practice, and explore.</p>
         </div>
 
-        <!--
-          YOUR WORK AREA:
-          Add cards, tools, forms, text, or other features inside this section.
-          The same blank workspace appears when you select each navigation item.
-        -->
-        <div class="workspace" id="workspace">
-          <div class="workspace-hint">
-            <div>
-              <span>＋</span>
-              Your workspace is ready.<br>
-              Start building something here.
-            </div>
+        <div class="workspace" id="workspace" role="tabpanel" tabindex="0">
+          <div class="dashboard-grid">
+            <article class="card">
+              <div class="card-icon" aria-hidden="true">◷</div>
+              <h2>Practice today</h2>
+              <p>Review your goals and add a new practice session.</p>
+            </article>
+            <article class="card">
+              <div class="card-icon" aria-hidden="true">♫</div>
+              <h2>Practice tools</h2>
+              <p>Open your tuner, metronome, and exercises.</p>
+            </article>
+            <article class="card">
+              <div class="card-icon" aria-hidden="true">▦</div>
+              <h2>Next rehearsal</h2>
+              <p>Check the schedule and prepare for the next group session.</p>
+            </article>
           </div>
         </div>
       </section>
@@ -245,19 +297,55 @@
   </div>
 
   <script>
-    // Simple page switching. Add more behavior as you learn JavaScript.
     const navLinks = document.querySelectorAll(".nav-link");
     const pageTitle = document.getElementById("page-title");
+    const pageDescription = document.getElementById("page-description");
     const breadcrumb = document.getElementById("breadcrumb");
+    const workspace = document.getElementById("workspace");
 
-    navLinks.forEach((link) => {
-      link.addEventListener("click", () => {
-        navLinks.forEach((item) => item.classList.remove("active"));
-        link.classList.add("active");
+    const dashboardContent = workspace.innerHTML;
 
-        const page = link.dataset.page;
-        pageTitle.textContent = page;
-        breadcrumb.textContent = `Workspace / ${page}`;
+    function showPage(link) {
+      navLinks.forEach((item) => {
+        item.classList.remove("active");
+        item.setAttribute("aria-selected", "false");
+      });
+
+      link.classList.add("active");
+      link.setAttribute("aria-selected", "true");
+
+      const page = link.dataset.page;
+      const description = link.dataset.description;
+      pageTitle.textContent = page;
+      pageDescription.textContent = description;
+      breadcrumb.textContent = `Workspace / ${page}`;
+      document.title = `${page} | BandHub`;
+
+      if (page === "Dashboard") {
+        workspace.innerHTML = dashboardContent;
+        return;
+      }
+
+      workspace.innerHTML = `
+        <div class="workspace-hint">
+          <div>
+            <span aria-hidden="true">＋</span>
+            <strong>${page}</strong><br>
+            Ready to add your next feature.
+          </div>
+        </div>
+      `;
+    }
+
+    navLinks.forEach((link, index) => {
+      link.addEventListener("click", () => showPage(link));
+      link.addEventListener("keydown", (event) => {
+        if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+        event.preventEvent;
+        const offset = event.key === "ArrowDown" ? 1 : -1;
+        const nextIndex = (index + offset + navLinks.length) % navLinks.length;
+        navLinks[nextIndex].focus();
+        navLinks[nextIndex].click();
       });
     });
   </script>
